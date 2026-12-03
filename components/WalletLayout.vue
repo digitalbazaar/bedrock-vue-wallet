@@ -12,9 +12,9 @@
     </q-header>
 
     <q-inner-loading :showing="!ready">
-      <q-spinner-tail
-        size="5em"
-        color="primary" />
+      <brand-mark-loading
+        status="Loading your wallet..."
+        data-testid="wallet-boot-loading" />
     </q-inner-loading>
 
     <q-page-container v-if="ready">
@@ -32,6 +32,7 @@
 import {computed, ref, watch} from 'vue';
 import {session, sessionDataRef} from '../lib/session.js';
 import {useRoute, useRouter} from 'vue-router';
+import BrandMarkLoading from './BrandMarkLoading.vue';
 import {rootData} from '../lib/rootData.js';
 import {useQuasar} from 'quasar';
 import WalletHeader from './WalletHeader.vue';
@@ -39,6 +40,7 @@ import WalletHeader from './WalletHeader.vue';
 export default {
   name: 'WalletLayout',
   components: {
+    BrandMarkLoading,
     WalletHeader
   },
   props: {
