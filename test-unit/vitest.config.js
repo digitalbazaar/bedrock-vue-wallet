@@ -53,6 +53,8 @@ export default defineConfig({
         replacement: mock('digitalbazaar/vc-html-render-method.js')},
       {find: /^@digitalbazaar\/http-client$/,
         replacement: dep('@digitalbazaar/http-client')},
+      {find: /^@digitalbazaar\/web-app-manifest-utils$/,
+        replacement: dep('@digitalbazaar/web-app-manifest-utils')},
       {find: /^qrcode$/, replacement: dep('qrcode')}
     ]
   },
@@ -66,7 +68,10 @@ export default defineConfig({
           environment: 'jsdom',
           globals: true,
           include: ['{components,lib,routes}/**/*.spec.js'],
-          setupFiles: ['./mocks/vitest-setup.js']
+          setupFiles: ['./mocks/vitest-setup.js'],
+          // inlined so its `@digitalbazaar/http-client` import takes a spec's
+          // `vi.mock`; an externalized dependency loads the real one
+          server: {deps: {inline: ['@digitalbazaar/web-app-manifest-utils']}}
         }
       },
       {

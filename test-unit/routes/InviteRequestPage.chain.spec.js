@@ -23,7 +23,9 @@ function mountPage({request = FIRST_URL} = {}) {
   const wrapper = mount(InviteRequestPage, {
     global: {
       plugins: [Quasar],
-      stubs: {StoreCredentials: true, ShareCredentials: true},
+      stubs: {
+        BrandMarkLoading: true, StoreCredentials: true, ShareCredentials: true
+      },
       mocks: {$route: {query: {request}}, $router: {push}}
     }
   });

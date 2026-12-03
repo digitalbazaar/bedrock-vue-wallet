@@ -35,7 +35,9 @@ function mountPage() {
   return mount(InviteRequestPage, {
     global: {
       plugins: [Quasar],
-      stubs: {ShareCredentials: true, StoreCredentials: true},
+      stubs: {
+        BrandMarkLoading: true, ShareCredentials: true, StoreCredentials: true
+      },
       mocks: {
         $route: {query: {request: INTERACTION_URL}},
         $router: {push: vi.fn()}
