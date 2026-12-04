@@ -27,7 +27,9 @@ export default defineConfig({
       {find: /^vue-router$/, replacement: dep('vue-router')},
       {find: /^@vueuse\/core$/, replacement: dep('@vueuse/core')},
       {find: /^mustache$/, replacement: dep('mustache')},
+      {find: /^randomcolor$/, replacement: dep('randomcolor')},
       {find: /^@vue\/test-utils$/, replacement: dep('@vue/test-utils')},
+      {find: '@bedrock/quasar', replacement: mock('bedrock/quasar.js')},
       {find: '@bedrock/web', replacement: mock('bedrock/web.js')},
       {find: '@bedrock/web-wallet', replacement: mock('bedrock/web-wallet.js')},
       {find: '@bedrock/web-session',
@@ -51,6 +53,8 @@ export default defineConfig({
         replacement: mock('digitalbazaar/vc-html-render-method.js')},
       {find: /^@digitalbazaar\/http-client$/,
         replacement: dep('@digitalbazaar/http-client')},
+      {find: /^@digitalbazaar\/web-app-manifest-utils$/,
+        replacement: dep('@digitalbazaar/web-app-manifest-utils')},
       {find: /^qrcode$/, replacement: dep('qrcode')}
     ]
   },
@@ -64,7 +68,10 @@ export default defineConfig({
           environment: 'jsdom',
           globals: true,
           include: ['{components,lib,routes}/**/*.spec.js'],
-          setupFiles: ['./mocks/vitest-setup.js']
+          setupFiles: ['./mocks/vitest-setup.js'],
+          // inlined so its `@digitalbazaar/http-client` import takes a spec's
+          // `vi.mock`; an externalized dependency loads the real one
+          server: {deps: {inline: ['@digitalbazaar/web-app-manifest-utils']}}
         }
       },
       {

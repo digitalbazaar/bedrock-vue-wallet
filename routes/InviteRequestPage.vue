@@ -70,17 +70,11 @@
           data-testid="invite-request-continue-decline"
           @click="decideContinue(false)" />
       </div>
-      <div
+      <brand-mark-loading
         v-else
-        class="column items-center q-gutter-md"
-        data-testid="invite-request-working">
-        <q-spinner
-          color="primary"
-          size="3rem" />
-        <p class="text-center">
-          {{status}}
-        </p>
-      </div>
+        :status="status"
+        mark-testid="invite-request-mark"
+        data-testid="invite-request-working" />
     </div>
   </q-page>
 </template>
@@ -92,6 +86,7 @@
 import {
   completeInteractionChain, exchanges, getCredentialStore, presentations
 } from '@bedrock/web-wallet';
+import BrandMarkLoading from '../components/BrandMarkLoading.vue';
 import {config} from '@bedrock/web';
 import {session} from '@bedrock/web-session';
 import ShareCredentials from '../components/ShareCredentials.vue';
@@ -125,7 +120,7 @@ function _isVerificationError(error) {
 
 export default {
   name: 'InviteRequestPage',
-  components: {ShareCredentials, StoreCredentials},
+  components: {BrandMarkLoading, ShareCredentials, StoreCredentials},
   data() {
     return {
       working: false,

@@ -19,10 +19,18 @@
 - Login and register return the holder to the page a guard sent them away
   from, instead of always going to `/home`. Login also creates the default
   profile for an account that has none.
+- While the invite request page starts an exchange, it shows the app's brand
+  mark, pulsing, in place of a spinner. The mark is the 64px icon from the
+  app's web app manifest; the spinner stays when the manifest names no icon,
+  cannot be read, or the image fails to load. The pulse stops under
+  `prefers-reduced-motion: reduce`. `BrandMarkLoading` holds the mark and the
+  spinner fallback.
 
 ### Changed
 - Require `@bedrock/web-wallet@15.12.0` (peer dependency) for
   `completeInteractionChain()`.
+- Show the app's brand mark, with the text "Loading your wallet...", in place
+  of the spinner while the app boots.
 
 ## 33.0.0 - 2026-10-30
 
