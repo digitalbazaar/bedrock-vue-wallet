@@ -38,4 +38,55 @@ describe('getRenderedDisplays in a browser', () => {
       expect(result.ok, `${name} should decode as an image`).toBe(true);
       expect(result.width).toBe(40);
     });
+
+  // Needs a real engine: whether script in an SVG runs depends on how a
+  // browser loads it, which jsdom does not model. The wallet shows the
+  // rendered data URI only as an image (`<img>` or `<q-img>`), and a browser
+  // runs no script in an SVG loaded as an image.
+  it('runs no script from an SVG template', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="40" ' +
+      'height="40" onload="parent.postMessage(\'svg-onload\', \'*\')">' +
+      '<script>parent.postMessage(\'svg-script\', \'*\')</script>' +
+      '<rect width="40" height="40" fill="blue"/></svg>';
+    const [display] = await getRenderedDisplays({
+      credential: {
+        '@context': ['https://www.w3.org/ns/credentials/v2'],
+        type: ['VerifiableCredential'],
+        renderMethod: [{type: 'SvgRenderingTemplate2024', template: svg}]
+      }
+    });
+
+    // control: the same URI in a frame, where SVG script does run, so the
+    // test can tell that the script would have run if loaded another way
+    const control = document.createElement('iframe');
+    const fromImage = [];
+    const fromControl = new Set();
+    let controlRan;
+    const ran = new Promise(resolve => controlRan = resolve);
+    const listener = event => {
+      if(event.source === control.contentWindow) {
+        fromControl.add(event.data);
+        if(fromControl.has('svg-script') && fromControl.has('svg-onload')) {
+          controlRan();
+        }
+      } else {
+        fromImage.push(event.data);
+      }
+    };
+    globalThis.addEventListener('message', listener);
+    try {
+      const result = await load(display.content);
+      expect(result.ok, 'the SVG should still load as an image').toBe(true);
+
+      control.src = display.content;
+      document.body.append(control);
+      // any message from the image, which loaded first, arrives before these
+      await ran;
+
+      expect(fromImage).toEqual([]);
+    } finally {
+      globalThis.removeEventListener('message', listener);
+      control.remove();
+    }
+  });
 });
