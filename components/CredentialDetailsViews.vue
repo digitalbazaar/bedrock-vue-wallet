@@ -94,12 +94,10 @@
               class="q-pa-none">
               <q-scroll-area class="fit bg-grey-2">
                 <div class="flex">
-                  <q-img
+                  <credential-svg-display
                     v-if="display.kind === 'image'"
-                    :src="display.content"
-                    spinner-color="primary"
-                    class="q-mx-auto rounded-borders"
-                    style="max-width: 100%; pointer-events: none;" />
+                    :content="display.content"
+                    class="q-mx-auto rounded-borders" />
                   <credential-html-display
                     v-else-if="display.kind === 'html'"
                     :credential="credential"
@@ -153,10 +151,13 @@ import {getRenderedDisplays, getRenderMethods} from '../lib/renderMethod.js';
 import {onBeforeMount, onMounted, reactive, ref} from 'vue';
 import CredentialDetailsTree from './CredentialDetailsTree.vue';
 import CredentialHtmlDisplay from './CredentialHtmlDisplay.vue';
+import CredentialSvgDisplay from './CredentialSvgDisplay.vue';
 
 export default {
   name: 'CredentialDetailsViews',
-  components: {CredentialDetailsTree, CredentialHtmlDisplay},
+  components: {
+    CredentialDetailsTree, CredentialHtmlDisplay, CredentialSvgDisplay
+  },
   props: {
     credential: {
       type: Object,
