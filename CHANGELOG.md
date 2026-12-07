@@ -1,5 +1,14 @@
 # bedrock-vue-wallet ChangeLog
 
+## 33.2.0 - 2026-12-dd
+
+### Changed
+- Show SVG render methods (`SvgRenderingTemplate2023` and
+  `SvgRenderingTemplate2024`) in an iframe sandboxed with no permissions,
+  instead of as an image, so an issuer's SVG has no script and an opaque
+  origin. Its CSP blocks the network, except that a `SvgRenderingTemplate2023`
+  image is still loaded from its `id` url.
+
 ## 33.1.0 - 2026-11-17
 
 ### Added

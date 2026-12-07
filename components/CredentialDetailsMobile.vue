@@ -105,11 +105,11 @@
           <div
             v-if="displays.length === 1"
             class="s-cdm-render">
-            <img
+            <credential-svg-display
               v-if="displays[0].kind === 'image'"
-              :src="displays[0].content"
+              :content="displays[0].content"
               class="s-cdm-img"
-              :alt="`${title} rendering`">
+              :label="`${title} rendering`" />
             <credential-html-display
               v-else-if="displays[0].kind === 'html'"
               class="full-width"
@@ -131,11 +131,11 @@
               :key="index"
               :name="index"
               class="q-pa-none column flex-center">
-              <img
+              <credential-svg-display
                 v-if="display.kind === 'image'"
-                :src="display.content"
+                :content="display.content"
                 class="s-cdm-img"
-                :alt="`${title} rendering ${index + 1}`">
+                :label="`${title} rendering ${index + 1}`" />
               <credential-html-display
                 v-else-if="display.kind === 'html'"
                 class="full-width"
@@ -193,6 +193,7 @@
 import {computed, ref, watch} from 'vue';
 import {config} from '@bedrock/web';
 import CredentialHtmlDisplay from './CredentialHtmlDisplay.vue';
+import CredentialSvgDisplay from './CredentialSvgDisplay.vue';
 import {getCredential} from '../lib/helpers.js';
 import {getCredentialSummary} from '../lib/credentialSummary.js';
 import {getRenderedDisplays} from '../lib/renderMethod.js';
@@ -206,7 +207,7 @@ const CAPTURE_DISTANCE_PX = 8;
 
 export default {
   name: 'CredentialDetailsMobile',
-  components: {CredentialHtmlDisplay},
+  components: {CredentialHtmlDisplay, CredentialSvgDisplay},
   props: {
     // the selected `{credential, meta}` record to show
     record: {

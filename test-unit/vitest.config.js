@@ -18,6 +18,49 @@ const quasarClient = fileURLToPath(new URL(
 const dep = name =>
   fileURLToPath(new URL(`./node_modules/${name}`, import.meta.url));
 
+// browser commands that record the requests a page makes to urls starting
+// with a given prefix, in any of its frames, and how each ended: `loaded`,
+// or the browser's failure reason. Chromium reports a request its CSP then
+// blocks, so a blocked request is logged too, with the reason `csp`.
+const requestLogs = new Map();
+function startRequestLog({page}, prefix) {
+  const log = [];
+  const match = request => request.url().startsWith(prefix);
+  const entryFor = request => log.find(entry => entry.request === request);
+  const listeners = {
+    request: request => match(request) &&
+      log.push({request, url: request.url(), outcome: null}),
+    requestfailed: request => {
+      const entry = match(request) && entryFor(request);
+      if(entry) {
+        entry.outcome = request.failure()?.errorText ?? 'failed';
+      }
+    },
+    requestfinished: request => {
+      const entry = match(request) && entryFor(request);
+      if(entry) {
+        entry.outcome = 'loaded';
+      }
+    }
+  };
+  for(const [event, listener] of Object.entries(listeners)) {
+    page.on(event, listener);
+  }
+  requestLogs.set(prefix, {log, listeners});
+}
+function readRequestLog(_context, prefix) {
+  return requestLogs.get(prefix).log.map(({url, outcome}) => ({url, outcome}));
+}
+function stopRequestLog(context, prefix) {
+  const log = readRequestLog(context, prefix);
+  const {listeners} = requestLogs.get(prefix);
+  for(const [event, listener] of Object.entries(listeners)) {
+    context.page.off(event, listener);
+  }
+  requestLogs.delete(prefix);
+  return log;
+}
+
 export default defineConfig({
   plugins: [vue()],
   resolve: {
@@ -87,7 +130,10 @@ export default defineConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
-            instances: [{browser: 'chromium'}]
+            instances: [{browser: 'chromium'}],
+            // a scriptless, opaque-origin frame cannot report what it loads,
+            // so whether it reached the network is read from the browser
+            commands: {startRequestLog, readRequestLog, stopRequestLog}
           }
         }
       }
