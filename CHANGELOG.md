@@ -1,6 +1,6 @@
 # bedrock-vue-wallet ChangeLog
 
-## 33.2.0 - 2026-12-dd
+## 33.2.0 - 2026-12-07
 
 ### Changed
 - Show SVG render methods (`SvgRenderingTemplate2023` and
