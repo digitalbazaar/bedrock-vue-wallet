@@ -1,5 +1,20 @@
 <template>
+  <!-- registered but not logged in: log in with a code sent to the email -->
+  <template v-if="showLogin">
+    <login-form
+      class="full-width"
+      :email="ctrl.email"
+      send-code-on-mount
+      @login="$event.waitUntil(loggedIn())"
+      @register="backToRegister" />
+    <q-banner
+      v-if="error"
+      class="bg-red q-mt-md q-ml-sm">
+      {{error}}
+    </q-banner>
+  </template>
   <q-card
+    v-else
     class="full-width"
     flat
     bordered>
@@ -128,6 +143,7 @@ import {addWalletToChapi} from '../lib/helpers';
 import {config} from '@bedrock/web';
 import {dismissChapiSetupPrompt} from '../lib/chapiPreference.js';
 import {helpers} from '@bedrock/web-wallet';
+import LoginForm from './LoginForm.vue';
 import {randomColor} from 'randomcolor';
 import {session} from '@bedrock/web-session';
 import {TokenService} from '@bedrock/web-authn-token';
@@ -137,6 +153,7 @@ const {createProfile} = helpers;
 
 export default {
   name: 'RegisterForm',
+  components: {LoginForm},
   emits: ['login', 'register'],
   setup() {
     return {
@@ -153,7 +170,8 @@ export default {
       ctrl: this._ctrl.state,
       loading: false,
       name: '',
-      error: false
+      error: false,
+      showLogin: false
     };
   },
   computed: {
@@ -250,6 +268,35 @@ export default {
       };
       await createProfile({profileContent, profileOptions});
     },
+    async completeRegistration() {
+      await this.createProfile({name: this.name});
+      await this.$emitExtendable('register');
+    },
+    // back from the login form; the account now exists, so the email is taken
+    backToRegister() {
+      this.isEmailUnique = false;
+      this.showLogin = false;
+    },
+    // the new account has logged in through the login form
+    async loggedIn() {
+      try {
+        await this.completeRegistration();
+      } catch(e) {
+        this.showError(e);
+      }
+    },
+    showError(e) {
+      console.error('Register Error', e);
+      this.error = `${e.name}: ${e.message || 'No Message'}`;
+      const message =
+        'An error has occurred. Please refresh the page to try again.';
+      this.$q.notify({
+        type: 'negative',
+        timeout: 0,
+        message,
+        actions: [{icon: 'fa fa-times', color: 'white'}]
+      });
+    },
     async login() {
       await this.$emitExtendable('login');
     },
@@ -273,26 +320,16 @@ export default {
 
         // get auto-login info
         const {account: currentAccount = null} = session.data;
-        if(currentAccount) {
-          // user was auto-logged in, so create initial profile
-          await this.createProfile({name: this.name});
+        if(!currentAccount) {
+          // not auto-logged in; registration completes after login
+          this.showLogin = true;
+          return;
         }
 
-        // registration now complete
-        await this.$emitExtendable('register');
+        // user was auto-logged in, so registration is now complete
+        await this.completeRegistration();
       } catch(e) {
-        console.error('Register Error', e);
-        const newError = `${e.name}: ${e.message || 'No Message'}`;
-        this.error = newError;
-
-        const message =
-          'An error has occurred. Please refresh the page to try again.';
-        this.$q.notify({
-          type: 'negative',
-          timeout: 0,
-          message,
-          actions: [{icon: 'fa fa-times', color: 'white'}]
-        });
+        this.showError(e);
       } finally {
         this.loading = false;
       }
