@@ -1,12 +1,18 @@
 <template>
   <!-- registered but not logged in: log in with a code sent to the email -->
-  <login-form
-    v-if="showLogin"
-    class="full-width"
-    :email="ctrl.email"
-    send-code-on-mount
-    @login="$event.waitUntil(loggedIn())"
-    @register="showLogin = false" />
+  <template v-if="showLogin">
+    <login-form
+      class="full-width"
+      :email="ctrl.email"
+      send-code-on-mount
+      @login="$event.waitUntil(loggedIn())"
+      @register="backToRegister" />
+    <q-banner
+      v-if="error"
+      class="bg-red q-mt-md q-ml-sm">
+      {{error}}
+    </q-banner>
+  </template>
   <q-card
     v-else
     class="full-width"
@@ -265,6 +271,11 @@ export default {
     async completeRegistration() {
       await this.createProfile({name: this.name});
       await this.$emitExtendable('register');
+    },
+    // back from the login form; the account now exists, so the email is taken
+    backToRegister() {
+      this.isEmailUnique = false;
+      this.showLogin = false;
     },
     // the new account has logged in through the login form
     async loggedIn() {
