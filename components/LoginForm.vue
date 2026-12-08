@@ -182,6 +182,18 @@ import useVuelidate from '@vuelidate/core';
 export default {
   name: 'LoginForm',
   components: {CodeInput},
+  props: {
+    // fills in the email address
+    email: {
+      type: String,
+      default: ''
+    },
+    // sends a login code to `email` when shown, e.g. right after registering
+    sendCodeOnMount: {
+      type: Boolean,
+      default: false
+    }
+  },
   emits: ['login', 'register'],
   setup() {
     return {
@@ -234,6 +246,14 @@ export default {
   },
   beforeCreate() {
     this._ctrl = new LoginController();
+  },
+  async mounted() {
+    if(this.email) {
+      this.ctrl.email = this.email;
+    }
+    if(this.sendCodeOnMount && this.ctrl.email) {
+      await this.sendEmail();
+    }
   },
   validations: {
     ctrl: {
