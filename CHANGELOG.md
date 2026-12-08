@@ -1,5 +1,15 @@
 # bedrock-vue-wallet ChangeLog
 
+## 33.3.0 - 2026-12-dd
+
+### Added
+- Finish registration with a login when the server does not log new accounts
+  in. The register form shows the login form with the email filled in and a
+  login code already sent; once the user logs in, the profile is created with
+  the name they entered. Before, the user was sent to the login page and the
+  name was lost.
+- Add optional `email` and `sendCodeOnMount` props to `LoginForm`.
+
 ## 33.2.0 - 2026-12-07
 
 ### Changed
