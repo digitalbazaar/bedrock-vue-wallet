@@ -7,7 +7,8 @@
   in. The register form shows the login form with the email filled in and a
   login code already sent; once the user logs in, the profile is created with
   the name they entered. Before, the user was sent to the login page and the
-  name was lost.
+  name was lost. If the user logs in to a different account from the login
+  form, no profile is created.
 - Add optional `email` and `sendCodeOnMount` props to `LoginForm`.
 
 ## 33.2.0 - 2026-12-07

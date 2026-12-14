@@ -171,6 +171,8 @@ export default {
       loading: false,
       name: '',
       error: false,
+      // ID of the account this form created
+      registeredAccountId: null,
       showLogin: false
     };
   },
@@ -277,9 +279,16 @@ export default {
       this.isEmailUnique = false;
       this.showLogin = false;
     },
-    // the new account has logged in through the login form
+    // an account has logged in through the login form
     async loggedIn() {
       try {
+        // the user may have changed the email on the login form; only the
+        // account this form created gets the initial profile
+        const {account: currentAccount = null} = session.data;
+        if(currentAccount?.id !== this.registeredAccountId) {
+          await this.login();
+          return;
+        }
         await this.completeRegistration();
       } catch(e) {
         this.showError(e);
@@ -313,7 +322,8 @@ export default {
         await session.end();
 
         // create new account
-        await this._ctrl.register();
+        const {id} = await this._ctrl.register();
+        this.registeredAccountId = id;
 
         // update session to get auto-login info for new account
         await session.refresh();
