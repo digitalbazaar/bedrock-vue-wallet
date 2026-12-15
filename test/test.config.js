@@ -22,7 +22,8 @@ config.mocha.tests.push(path.join(__dirname, 'mocha'));
 // allow self-signed certs in test framework
 config['https-agent'].rejectUnauthorized = false;
 
-config.karma.suites['bedrock-vue-wallet'] = path.join('web', '**', '*.js');
+// FIXME: disabled until `@noble/hashes` version problem fixed
+//config.karma.suites['bedrock-vue-wallet'] = path.join('web', '**', '*.js');
 config.karma.config.proxies = {
   '/': 'https://localhost:18443'
 };
