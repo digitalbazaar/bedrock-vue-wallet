@@ -120,7 +120,7 @@ function _decodeSvgDataUri({uri}) {
       return new TextDecoder('utf-8', {fatal: true}).decode(bytes);
     }
     return decodeURIComponent(data);
-  } catch{
+  } catch {
     return null;
   }
 }
