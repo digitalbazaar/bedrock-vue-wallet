@@ -1,6 +1,6 @@
 # bedrock-vue-wallet ChangeLog
 
-## 33.3.0 - 2026-12-dd
+## 33.3.0 - 2026-12-15
 
 ### Added
 - Finish registration with a login when the server does not log new accounts
