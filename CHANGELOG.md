@@ -1,6 +1,6 @@
 # bedrock-vue-wallet ChangeLog
 
-## 33.4.0 - 2026-mm-dd
+## 33.4.0 - 2026-12-15
 
 ### Changed
 - Improve default authentication choices. Order choices by most relevant
