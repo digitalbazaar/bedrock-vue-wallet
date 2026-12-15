@@ -316,6 +316,31 @@ export default {
         authnOptions: authnOptionValues
       } = await presentations.getCompatibleAuthnOptions(params);
 
+      // order results by most relevant => least privacy preserving
+      authnOptionValues.sort((a, b) => {
+        if(a.type === b.type) {
+          // equivalent IDs and non-null IDs are equal for the same type
+          if(a.value?.id === b.value?.id ||
+            a.value?.id !== null && b.value?.id !== null) {
+            return 0;
+          }
+          // choose a `null` ID as less relevant and order it later because it
+          // creates a "new" choice
+          return a.value?.id === null ? 1 : -1;
+        }
+
+        // treat profile types as later
+        if(a.type === 'Profile') {
+          return 1;
+        }
+        if(b.type === 'Profile') {
+          return -1;
+        }
+
+        // no other differences
+        return 0;
+      });
+
       // create authn options w/labels for values
       const result = authnOptionValues.map(authnOption => {
         let label;
@@ -340,10 +365,7 @@ export default {
       }
 
       // set default selection whenever options are recomputed
-      if(selectedAuthnOption.value === null && selectedProfile.value &&
-        result[0]?.value?.type === 'Profile') {
-        selectedAuthnOption.value = result[0];
-      }
+      selectedAuthnOption.value = result[0];
 
       return result;
     });
